@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عملیات: نفوذ به زیرساخت — ۶۰ روز</title>
+<style>
+  :root{
+    --bg-void:#110D09;--bg-panel:#1C160F;--bg-panel-2:#241C12;--line:#34291A;
+    --amber:#E8A33D;--amber-bright:#FFC85C;--cyan:#4FD1C5;--flame:#FF8A4C;
+    --text:#F2E9DC;--muted:#8C7F6B;--muted-2:#5E5340;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:radial-gradient(ellipse 900px 500px at 50% -10%, rgba(232,163,61,0.10), transparent 60%),var(--bg-void);color:var(--text);font-family:'Vazirmatn','Segoe UI','Tahoma',sans-serif;min-height:100vh;padding:28px 16px 80px;}
+  .mono{font-family:'Consolas','SF Mono','Courier New',monospace;}
+  .wrap{max-width:720px;margin:0 auto;}
+  .eyebrow{font-family:'Consolas','SF Mono','Courier New',monospace;font-size:11px;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase;margin-bottom:8px;direction:ltr;text-align:right;}
+  h1{font-size:24px;font-weight:800;margin:0 0 4px;}
+  h1 span{color:var(--amber-bright);}
+  .subtitle{color:var(--muted);font-size:13.5px;line-height:1.8;margin:0 0 22px;max-width:60ch;}
+  .stats-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+  .stat-card{flex:1;min-width:130px;background:var(--bg-panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .stat-label{font-family:'Consolas','SF Mono','Courier New',monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;}
+  .stat-value{font-size:22px;font-weight:800;margin-top:4px;direction:ltr;text-align:right;}
+  .stat-value.flame{color:var(--flame);}
+  .stat-value.amber{color:var(--amber-bright);}
+  .stat-value.cyan{color:var(--cyan);}
+  .overall-bar{height:7px;background:var(--bg-panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:26px;}
+  .overall-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--amber-bright));transition:width .4s ease;}
+  .day-nav{display:flex;align-items:center;justify-content:space-between;background:var(--bg-panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;}
+  .nav-btn{background:var(--bg-panel-2);border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+  .nav-btn:hover{border-color:var(--amber);color:var(--amber-bright);}
+  .nav-btn:disabled{opacity:.3;cursor:default;}
+  .nav-center{text-align:center;}
+  .nav-day{font-family:'Consolas','SF Mono','Courier New',monospace;font-size:13px;color:var(--muted);letter-spacing:.05em;}
+  .nav-date{font-size:15px;font-weight:700;margin-top:2px;}
+  .today-btn{font-family:'Consolas','SF Mono','Courier New',monospace;font-size:10.5px;color:var(--cyan);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer;}
+  .today-btn:hover{border-color:var(--cyan);}
+  .task-card{background-color:var(--bg-panel);border:1px solid var(--amber);border-radius:10px;padding:20px 20px;margin-bottom:18px;}
+  .task-label{font-family:'Consolas','SF Mono','Courier New',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;margin-bottom:10px;}
+  .task-text{font-size:17px;font-weight:700;line-height:1.7;margin-bottom:14px;}
+  .items{padding:0;}
+  .item{display:flex;align-items:flex-start;gap:10px;padding:9px 8px;border-radius:6px;cursor:pointer;transition:background .15s;}
+  .item:hover{background:var(--bg-panel-2);}
+  .box{font-family:'Consolas','SF Mono','Courier New',monospace;font-size:13px;color:var(--muted-2);flex-shrink:0;width:20px;text-align:center;margin-top:1px;user-select:none;}
+  .item.checked .box{color:var(--amber-bright);}
+  .item-text{font-size:13.8px;line-height:1.6;}
+  .item.checked .item-text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted-2);}
+  .day-complete-banner{text-align:center;padding:10px;font-family:'Consolas','SF Mono','Courier New',monospace;font-size:12px;color:var(--amber-bright);letter-spacing:.05em;}
+  .footer{margin-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .footer-note{font-size:11.5px;color:var(--muted-2);font-family:'Consolas','SF Mono','Courier New',monospace;direction:ltr;}
+  .reset-btn{background:transparent;border:1px solid var(--line);color:var(--muted);font-family:'Vazirmatn';font-size:12px;padding:7px 13px;border-radius:7px;cursor:pointer;}
+  .reset-btn:hover{border-color:#7a3b3b;color:#e08585;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="eyebrow">OPERATION LOG · DAY 1 OF 60</div>
+    <h1>عملیات: <span>نفوذ به زیرساخت</span></h1>
+    <p class="subtitle">مسیر روزانه‌ی CTF تا تخصص Active Directory. هر روز یک قدم مشخص — انجامش بده و تیک بزن.</p>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">روز پیاپی کامل</div><div class="stat-value flame">0 🔥</div></div>
+      <div class="stat-card"><div class="stat-label">امروز واقعی</div><div class="stat-value amber">1/60</div></div>
+      <div class="stat-card"><div class="stat-label">پیشرفت کل</div><div class="stat-value cyan">0%</div></div>
+    </div>
+    <div class="overall-bar"><div class="overall-fill" style="width:0%"></div></div>
+
+    <div class="day-nav">
+      <button class="nav-btn" onclick="setViewDay(0)" disabled="disabled">‹</button>
+      <div class="nav-center"><div class="nav-day mono">DAY 1</div><div class="nav-date">شنبه 20/6</div></div>
+      <button class="nav-btn" onclick="setViewDay(2)">›</button>
+    </div>
+    
+
+    <div class="task-card">
+      <div class="task-label">🎯 مأموریت امروز · ⏱ ~۴.۵ ساعت</div>
+      <div class="task-text">نصب Kali/Parrot + شروع پایتون (متغیر، شرط، حلقه)</div>
+      <div class="items">
+        <div class="item " onclick="toggleDone(1)">
+          <span class="box">[&nbsp;&nbsp;]</span>
+          <span class="item-text">انجام شد</span>
+        </div>
+      </div>
+    </div>
+
+    
+
+    <div class="footer">
+      <span class="footer-note">SAVED IN BROWSER · localStorage</span>
+      <button class="reset-btn" onclick="resetAll()">بازنشانی کل برنامه</button>
+    </div>
+  </div>
+<script>
+const TOTAL_DAYS = 60;
+const STORAGE_KEY = "mehdi-ctf-planner-v1";
+
+const TECH = [
+"نصب Kali/Parrot + شروع پایتون (متغیر، شرط، حلقه)",
+"پایتون — توابع، لیست، دیکشنری، کار با فایل",
+"کتابخانه‌ی requests — نوشتن اسکریپت چک‌کننده‌ی وضعیت سایت",
+"کتابخانه‌ی socket — نوشتن یک port scanner ساده",
+"شروع Bash — دستورات پایه، pipe، grep",
+"تمرین ترکیبی: یک اسکریپت Bash که خروجی یک ابزار رو پردازش کنه",
+"مرور هفته ۱ + خلاصه‌نویسی در گیت‌هاب",
+"ادامه‌ی Bash — حلقه و شرط در اسکریپت",
+"مقدمات C — متغیر، حلقه، تابع",
+"C — پوینتر و مفهوم آدرس حافظه",
+"مفهوم Stack/Heap + تمرین با gdb",
+"مقدمه‌ی Assembly + خروجی objdump",
+"حل ۲–۳ چالش ساده‌ی Reversing (ریپازیتوری nightmare)",
+"جمع‌بندی فاز ۱ ✅",
+"شروع OverTheWire Bandit (level 0 تا 5)",
+"Bandit (level 6 تا 12)",
+"Bandit (level 13 تا 20)",
+"مدل OSI/TCP-IP — یادگیری تئوری کامل",
+"پروتکل‌های HTTP/DNS/SSH — تمرین curl, dig, ssh",
+"Bandit (level 21 تا 28)",
+"مرور هفته ۳",
+"تکمیل Bandit تا level 34 🎉",
+"nmap — اسکن SYN/UDP، تشخیص نسخه",
+"nmap — اسکریپت‌های NSE",
+"Wireshark — رابط و فیلترهای پایه",
+"Wireshark — تحلیل یک capture واقعی",
+"شروع PortSwigger Web Security Academy (SQLi پایه)",
+"جمع‌بندی فاز ۲ ✅",
+"PortSwigger — ادامه‌ی SQLi",
+"PortSwigger — تکمیل SQLi",
+"PortSwigger — شروع XSS",
+"picoCTF — دسته‌ی Web Exploitation",
+"picoCTF — ادامه‌ی Web Exploitation",
+"picoCTF — دسته‌ی General Skills",
+"مرور هفته ۵",
+"picoCTF — دسته‌ی Cryptography",
+"picoCTF — ادامه‌ی Cryptography",
+"picoCTF — Forensics مقدماتی",
+"TryHackMe — مسیر Pre Security (شروع)",
+"TryHackMe — Pre Security (ادامه)",
+"TryHackMe — تکمیل مسیر Pre Security",
+"مرور هفته ۶",
+"TryHackMe — مسیر Jr Penetration Tester (شروع)",
+"Jr Penetration Tester — ادامه",
+"Jr Penetration Tester — ادامه",
+"تکمیل مسیر Jr Penetration Tester",
+"HackTheBox — ماشین‌های Starting Point",
+"Starting Point — ادامه",
+"مرور هفته ۷",
+"HTB — حل ماشین Easy شماره ۱",
+"نوشتن write-up ماشین ۱ + شروع ماشین ۲",
+"ماشین ۲ — ادامه و تکمیل",
+"HTB — ماشین Easy شماره ۳",
+"write-up ماشین ۳ + شروع ماشین ۴",
+"ماشین ۴ — ادامه و تکمیل",
+"مرور هفته ۸ + جمع‌بندی پروفایل گیت‌هاب",
+"HTB — ماشین Easy شماره ۵",
+"write-up ماشین ۵ + شروع ماشین ۶",
+"ماشین ۶ — ادامه و تکمیل",
+"مرور کامل دو ماه + جمع‌بندی + تعیین قدم بعدی 🎉"
+];
+
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0');}
+function dateFromStart(s,o){const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+o);return d;}
+function fmtDate(d){const days=["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];return days[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);}
+function load(){try{const r=localStorage.getItem(STORAGE_KEY);if(r)return JSON.parse(r);}catch(e){}const f={startDate:todayStr(),days:{}};localStorage.setItem(STORAGE_KEY,JSON.stringify(f));return f;}
+function save(d){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}catch(e){console.error(e);}}
+
+let data = load();
+function realTodayIndex(){const start=new Date(data.startDate+"T00:00:00");const now=new Date();now.setHours(0,0,0,0);const diff=Math.floor((now-start)/86400000)+1;return Math.min(Math.max(diff,1),TOTAL_DAYS);}
+let viewDay = realTodayIndex();
+
+function isChecked(day){return !!(data.days[day] && data.days[day].done);}
+function isDayComplete(day){return isChecked(day);}
+function computeStreak(){let s=0;for(let d=realTodayIndex();d>=1;d--){if(isDayComplete(d))s++;else break;}return s;}
+function overallStats(){let done=0;for(let d=1;d<=TOTAL_DAYS;d++){if(isChecked(d))done++;}return{done,total:TOTAL_DAYS};}
+function toggleDone(day){if(!data.days[day])data.days[day]={};data.days[day].done=!data.days[day].done;save(data);render();}
+function setViewDay(d){viewDay=Math.min(Math.max(d,1),TOTAL_DAYS);render();}
+
+function render(){
+  const today=realTodayIndex();
+  const streak=computeStreak();
+  const overall=overallStats();
+  const overallPct=Math.round((overall.done/overall.total)*100);
+  const viewDate=dateFromStart(data.startDate,viewDay-1);
+  const checked=isChecked(viewDay);
+
+  let h=`
+    <div class="eyebrow">OPERATION LOG · DAY ${viewDay} OF ${TOTAL_DAYS}</div>
+    <h1>عملیات: <span>نفوذ به زیرساخت</span></h1>
+    <p class="subtitle">مسیر روزانه‌ی CTF تا تخصص Active Directory. هر روز یک قدم مشخص — انجامش بده و تیک بزن.</p>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">روز پیاپی کامل</div><div class="stat-value flame">${streak} 🔥</div></div>
+      <div class="stat-card"><div class="stat-label">امروز واقعی</div><div class="stat-value amber">${today}/${TOTAL_DAYS}</div></div>
+      <div class="stat-card"><div class="stat-label">پیشرفت کل</div><div class="stat-value cyan">${overallPct}%</div></div>
+    </div>
+    <div class="overall-bar"><div class="overall-fill" style="width:${overallPct}%"></div></div>
+
+    <div class="day-nav">
+      <button class="nav-btn" onclick="setViewDay(${viewDay-1})" ${viewDay<=1?'disabled':''}>‹</button>
+      <div class="nav-center"><div class="nav-day mono">DAY ${viewDay}</div><div class="nav-date">${fmtDate(viewDate)}</div></div>
+      <button class="nav-btn" onclick="setViewDay(${viewDay+1})" ${viewDay>=TOTAL_DAYS?'disabled':''}>›</button>
+    </div>
+    ${viewDay!==today?`<div style="text-align:left;margin:-10px 2px 16px;"><button class="today-btn" onclick="setViewDay(${today})">برگشت به امروز</button></div>`:''}
+
+    <div class="task-card">
+      <div class="task-label">🎯 مأموریت امروز · ⏱ ~۴.۵ ساعت</div>
+      <div class="task-text">${TECH[viewDay-1]}</div>
+      <div class="items">
+        <div class="item ${checked?'checked':''}" onclick="toggleDone(${viewDay})">
+          <span class="box">${checked?'[×]':'[&nbsp;&nbsp;]'}</span>
+          <span class="item-text">انجام شد</span>
+        </div>
+      </div>
+    </div>
+
+    ${checked?`<div class="day-complete-banner">✅ این روز کامله — یک قدم نزدیک‌تر به Domain Admin</div>`:''}
+
+    <div class="footer">
+      <span class="footer-note">SAVED IN BROWSER · localStorage</span>
+      <button class="reset-btn" onclick="resetAll()">بازنشانی کل برنامه</button>
+    </div>
+  `;
+  document.getElementById('app').innerHTML=h;
+}
+window.setViewDay=setViewDay;
+window.toggleDone=toggleDone;
+window.resetAll=function(){if(!confirm("مطمئنی؟ کل پیشرفت پاک می‌شه."))return;data={startDate:todayStr(),days:{}};save(data);viewDay=1;render();};
+render();
+</script>
+
+
+</body></html>
